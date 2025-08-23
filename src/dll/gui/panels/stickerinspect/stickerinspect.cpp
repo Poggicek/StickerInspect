@@ -41,6 +41,7 @@
 #include <filesystem>
 #include <fstream>
 
+
 using json = nlohmann::json;
 
 namespace GUI::StickerInspect
@@ -424,6 +425,7 @@ void RunInGameInspect(std::string& protoData)
 				i--;
 			}
 
+	
 			size_t stickerIndex = 0;
 			for (auto& sticker : itemPreviewPB.stickers())
 			{
@@ -449,6 +451,30 @@ void RunInGameInspect(std::string& protoData)
 				stickerIndex++;
 			}
 
+			// lovely, valve literally jsut copy pasted everything from stickers
+			size_t chainIndex = 0;
+			for (auto& chain : itemPreviewPB.keychains())
+			{
+				const int stickerID = chain.sticker_id();
+				const int schema = chain.slot();
+				std::string stickerPrefix = "keychain slot " + std::to_string(chainIndex);
+
+				g_pSetAttribute(econItem.m_NetworkedDynamicAttributes(), (stickerPrefix + " id").c_str(), *((float*)&stickerID));
+
+				if (chain.has_offset_x() && chain.offset_x() != 0)
+					g_pSetAttribute(econItem.m_NetworkedDynamicAttributes(), (stickerPrefix + " offset x").c_str(), chain.offset_x());
+
+				if (chain.has_offset_y() && chain.offset_y() != 0)
+					g_pSetAttribute(econItem.m_NetworkedDynamicAttributes(), (stickerPrefix + " offset y").c_str(), chain.offset_y());
+
+				if (chain.has_offset_z() && chain.offset_z() != 0)
+					g_pSetAttribute(econItem.m_NetworkedDynamicAttributes(), (stickerPrefix + " offset z").c_str(), chain.offset_z());
+
+				if (chain.has_pattern() && chain.pattern() != 0)
+					g_pSetAttribute(econItem.m_NetworkedDynamicAttributes(), (stickerPrefix + " pattern").c_str(), chain.pattern());
+				chainIndex++;
+			}
+
 			g_pSetAttribute(econItem.m_NetworkedDynamicAttributes(), "set item texture prefab", itemPreviewPB.paintindex());
 			g_pSetAttribute(econItem.m_NetworkedDynamicAttributes(), "set item texture wear", itemPreviewPB.paintwear());
 			g_pSetAttribute(econItem.m_NetworkedDynamicAttributes(), "set item texture seed", itemPreviewPB.paintseed());
@@ -459,19 +485,8 @@ void RunInGameInspect(std::string& protoData)
 			if (legacyMapIt != g_LegacyModelMap.end())
 				isLegacyModel = legacyMapIt->second;
 
+			// if paint skin is visible on ground but not in hands its likely because the weapon was spawned before items game keyvalues was parsed as it parses only the items_game_workshop file that does not exist before compiling a skin
 			((CSkeletonInstance*)(weapon->m_CBodyComponent()->m_pSceneNode()))->m_modelState().m_MeshGroupMask = isLegacyModel ? 2 : 1;
-
-			CCSPlayer_ViewModelServices* pViewModelServices =
-				pawn->m_pViewModelServices();
-
-			if (!pViewModelServices) continue;
-
-			CBaseViewModel* pViewModel =
-				pViewModelServices->m_hViewModel()[0].Get();
-
-			if (!pViewModel) continue;
-
-			((CSkeletonInstance*)(pViewModel->m_CBodyComponent()->m_pSceneNode()))->m_modelState().m_MeshGroupMask = isLegacyModel ? 2 : 1;
 		}
 		});
 }

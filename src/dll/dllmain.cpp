@@ -77,7 +77,7 @@ void InitModulesAndInterfaces()
 	Interfaces::schemaSystem2 = Modules::schemaSystem->FindInterface<CSchemaSystem*>(SCHEMASYSTEM_INTERFACE_VERSION);
 	Interfaces::server = Modules::server->FindInterface<IServerGameDLL*>(INTERFACEVERSION_SERVERGAMEDLL);
 
-	const byte sig[] = "\x40\x53\x41\x56\x41\x57\x48\x81\xEC\x90\x00\x00\x00\x0F\x29\x74\x24\x70";
+	const byte sig[] = "\x40\x53\x55\x41\x56\x48\x81\xec\x90\x00\x00\x00";
 	int err;
 	g_pSetAttribute = (CAttributeListSetOrAddAttributeValueByName)Modules::server->FindSignature((byte*)sig, sizeof(sig) - 1, err);
 

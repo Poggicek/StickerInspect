@@ -101,11 +101,11 @@ public:
 		if (int e = GetModuleInformation(m_hModule, &m_base, &m_size, m_sections))
 			Error("Failed to get module info for %s, error %d\n", szModule, e);
 #endif
-
+		/*
 		for(auto& section : m_sections)
 			ConMsg("Section %s base: 0x%p | size: %d\n", section.m_szName.c_str(), section.m_pBase, section.m_iSize);
 
-		ConMsg("Initialized module %s base: 0x%p | size: %d\n", m_pszModule, m_base, m_size);
+		ConMsg("Initialized module %s base: 0x%p | size: %d\n", m_pszModule, m_base, m_size);*/
 	}
 
 	void *FindSignature(const byte *pData, size_t iSigLength, int &error)
@@ -154,11 +154,11 @@ public:
 
 		if (!pInterface)
 		{
-			printf("Could not find %s in %s\n", name, m_pszModule);
-			Error("Could not find %s in %s\n", name, m_pszModule);
+			//printf("Could not find %s in %s\n", name, m_pszModule);
+			//Error("Could not find %s in %s\n", name, m_pszModule);
 		}
 
-		ConMsg("Found interface %s in %s\n", name, m_pszModule);
+		//ConMsg("Found interface %s in %s\n", name, m_pszModule);
 
 		return (T)pInterface;
 	}
